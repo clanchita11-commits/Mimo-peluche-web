@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p public-site/assets
           cp reservar-peluche.html public-site/index.html
-          cp assets/mimo-plush-concept.webp public-site/assets/mimo-plush-concept.webp
+          cp "$(find . -type f -iname 'mimo-plush-concept*.webp' ! -path './.git/*' -print -quit)" public-site/assets/mimo-plush-concept.webp
           cat > public-site/privacy.html <<'HTML'
           <!doctype html>
           <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacidad — Peluche Mimo</title>
