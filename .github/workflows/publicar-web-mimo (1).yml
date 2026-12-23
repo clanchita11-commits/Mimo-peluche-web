@@ -1,0 +1,70 @@
+name: Publicar web oficial de Mimo
+
+on:
+  push:
+    paths:
+      - 'reservar-peluche.html'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'legal.html'
+      - 'assets/mimo-plush-concept.webp'
+      - '.github/workflows/publicar-web-mimo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mimo-public-website
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar solo los archivos públicos de la web
+        run: |
+          mkdir -p public-site/assets
+          cp reservar-peluche.html public-site/index.html
+          cp assets/mimo-plush-concept.webp public-site/assets/mimo-plush-concept.webp
+          cat > public-site/privacy.html <<'HTML'
+          <!doctype html>
+          <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacidad — Peluche Mimo</title>
+          <style>body{font:17px/1.65 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#30233d}h1,h2{color:#632f9e}a{color:#632f9e}</style></head><body>
+          <p><a href="./index.html">← Volver a Mimo</a></p><h1>Privacidad — lista de interés del peluche de Mimo</h1>
+          <p>Esta página es independiente del juego. El formulario de interés prepara un correo y solo recibimos tus datos si tú pulsas “Enviar” en tu aplicación de correo.</p>
+          <h2>Qué datos y para qué</h2><p>Si envías la solicitud, recibimos tu nombre y correo electrónico. Los usamos únicamente para responderte o enviarte novedades sobre el peluche. No pedimos dirección postal ni datos de pago en esta fase.</p>
+          <h2>Control de tus datos</h2><p>La lista es voluntaria y está dirigida a personas adultas. Puedes pedir que eliminemos tu mensaje escribiendo a <a href="mailto:calanjesus@gmail.com">calanjesus@gmail.com</a>.</p>
+          <p><a href="./index.html">Volver a la página del peluche</a></p></body></html>
+          HTML
+          cat > public-site/terms.html <<'HTML'
+          <!doctype html>
+          <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Información previa — Peluche Mimo</title>
+          <style>body{font:17px/1.65 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#30233d}h1,h2{color:#632f9e}a{color:#632f9e}</style></head><body>
+          <p><a href="./index.html">← Volver a Mimo</a></p><h1>Información previa — peluche de Mimo</h1>
+          <p>La página actual informa sobre un proyecto en preparación. No constituye una oferta de venta, no acepta pedidos ni cobra dinero. Solicitar un aviso no crea una reserva ni una obligación de compra.</p>
+          <p>Los precios anunciados son previstos: 37,49 € para las primeras 5.000 compras y 49,99 € para las siguientes 5.000, cuando la preventa se abra. El diseño mostrado es conceptual.</p>
+          <p>Antes de activar pagos publicaremos las condiciones definitivas, disponibilidad, precio total con envío e impuestos aplicables, zonas de entrega, plazo estimado y política de cancelación y devoluciones.</p>
+          <p>Consultas: <a href="mailto:calanjesus@gmail.com">calanjesus@gmail.com</a>.</p>
+          <p><a href="./index.html">Volver a la página del peluche</a></p></body></html>
+          HTML
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Cargar la web para publicación
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+
+      - name: Publicar web oficial
+        id: deployment
+        uses: actions/deploy-pages@v4
